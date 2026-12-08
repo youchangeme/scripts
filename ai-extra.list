@@ -1,0 +1,26 @@
+# NAME: AI Extra
+# 用途：category-ai-chat-!cn 没收的 AI 相关域名；Shadowrocket RULE-SET / mihomo rule-provider(classical) 皆可
+# 与 ../shadowrocket-unified.conf 的内联块、../clash-Rules.js 的补充块同源，改一处同步三处
+# Claude 站点依赖：登录 / 博客 / CDN / 统计
+DOMAIN,anthropic.auth0.com
+DOMAIN,anthropic-com.ghost.io
+DOMAIN,anthropic.com.cdn.cloudflare.net
+DOMAIN,cdn.usefathom.com
+# 遥测 / 客服（⚠ 刻意不收 sentry.io；datadog / sift 只收精确后缀）
+DOMAIN-SUFFIX,statsigapi.net
+DOMAIN,browser-intake-us5-datadoghq.com
+DOMAIN-SUFFIX,datadoghq.com
+DOMAIN-SUFFIX,siftscience.com
+DOMAIN-SUFFIX,intercom.io
+DOMAIN-SUFFIX,intercomcdn.com
+# Google AI 其余端点 / Bing / 上游没收的服务
+DOMAIN-SUFFIX,aiplatform.googleapis.com
+DOMAIN-KEYWORD,generativeai
+DOMAIN-SUFFIX,bing.com
+DOMAIN-SUFFIX,character.ai
+DOMAIN-SUFFIX,suno.com
+DOMAIN-SUFFIX,suno.ai
+# 自建中转 / 自有服务
+DOMAIN-SUFFIX,multica.ai
+DOMAIN-SUFFIX,raft.build
+DOMAIN-SUFFIX,cloudsway.net
