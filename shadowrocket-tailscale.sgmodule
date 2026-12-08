@@ -1,0 +1,20 @@
+#!name=Tailscale 网段
+#!desc=把 tailnet（100.64.0.0/10、ts.net）交给小火箭内置的 Tailscale 模组。平时不启用；在「设置 → Tailscale」打开模组时再一起打开。
+
+# 前提：小火箭 ≥ 2.2.89（才有内置的 Tailscale 全局隧道模组）。iOS 同时只能开一个 VPN，这是手机上代理与内网并存的做法。
+# 启用步骤：
+#   1. 配置 → 模块 → 新建模块，粘贴本文件全文（或右上角 ➕ 填链接下载），先不勾选；
+#   2. 设置 → Tailscale：启用，填 Tailscale 管理控制台生成的认证密钥（用带过期时间的一次性密钥）；
+#   3. 配置 → 模块：勾选本模块，再关开一次隧道让路由重新加载；全局路由保持「配置」（带规则的模块只在配置模式下生效）；
+#   4. 要访问 tailnet 里广播的子网（非 100.x 的地址）时，再打开「使用 Tailscale 子网」。
+# 未验证：MagicDNS 名字（设备名.尾网名.ts.net）在这里能否解析没试过，先用对方的 100.x 地址试。
+# 与 shadowrocket-unified.conf 的关系：那份配置已把 100.64.0.0/10 从 skip-proxy / tun-excluded-routes 里拿掉
+#   （留着会给这个网段装一条走物理网关的路由，压过 Tailscale 模组），规则里仍是 DIRECT；
+#   模块规则优先于配置规则，所以不勾选本模块时行为与现在一致。
+# 认证密钥只填在 App 的设置里，不要写进本文件或仓库。
+# 依据：LOWERTOP/Shadowrocket 手册「Tailscale」「规则策略」「模块」三节；未在真机验证。
+
+[Rule]
+DOMAIN-SUFFIX,ts.net,TAILSCALE
+# no-resolve：模块规则排在所有规则之前，不加的话每个域名请求都要先做一次 DNS 解析来比对这条
+IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
