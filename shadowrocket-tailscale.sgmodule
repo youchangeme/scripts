@@ -5,16 +5,29 @@
 # 启用步骤：
 #   1. 配置 → 模块 → 新建模块，粘贴本文件全文（或右上角 ➕ 填链接下载），先不勾选；
 #   2. 设置 → Tailscale：启用，填 Tailscale 管理控制台生成的认证密钥（用带过期时间的一次性密钥）；
+#      入网后在后台 Machines 页对这台手机选 Disable key expiry（节点密钥默认 180 天过期，和 auth key 的有效期是两回事）；
 #   3. 配置 → 模块：勾选本模块，再关开一次隧道让路由重新加载；全局路由保持「配置」（带规则的模块只在配置模式下生效）；
 #   4. 要访问 tailnet 里广播的子网（非 100.x 的地址）时，再打开「使用 Tailscale 子网」。
 # 未验证：MagicDNS 名字（设备名.尾网名.ts.net）在这里能否解析没试过，先用对方的 100.x 地址试。
-# 与 shadowrocket-unified.conf 的关系：那份配置已把 100.64.0.0/10 从 skip-proxy / tun-excluded-routes 里拿掉
+# 与 shadowrocket.conf 的关系：那份配置已把 100.64.0.0/10 从 skip-proxy / tun-excluded-routes 里拿掉
 #   （留着会给这个网段装一条走物理网关的路由，压过 Tailscale 模组），规则里仍是 DIRECT；
 #   模块规则优先于配置规则，所以不勾选本模块时行为与现在一致。
 # 认证密钥只填在 App 的设置里，不要写进本文件或仓库。
-# 依据：LOWERTOP/Shadowrocket 手册「Tailscale」「规则策略」「模块」三节；未在真机验证。
+# 依据：LOWERTOP/Shadowrocket 手册「Tailscale」「规则策略」「模块」三节。
+# 真机记录（2026-12-08，iOS 手机）：入网后用 Safari 访问 tailnet 里服务器的 100.x 地址:端口，请求到达了对方，且是直连（往返 260–390 ms）。
+#   iOS 空闲或锁屏后一两分钟会挂起 VPN 扩展，这期间从 tailnet 里别的地方主动连它不通，手机醒来后重新建立直连。
+#   没分开验证的：本模块勾选与否的区别（测试时没确认手机上勾没勾）、*.ts.net 域名规则（见上）。
 
 [Rule]
+# Tailscale 自己的打洞流量不进代理：STUN（UDP 3478，探公网端点）和点对点 UDP（默认 41641）强制直连。
+#   进了代理（首页 ① 兜底分流 不是 DIRECT 时会落到 FINAL），手机探不到自己的端点、测到的最近中继变成美国，只能一直走 DERP 中继。
+#   2026-12-14 实测（从 Mac 侧看）：手机节点上报的端点为 0、只走 DERP sfo / nyc，TailRemote 的 WebRTC 会话 ICE 显示已连上、
+#   连接一直停在 connecting、一帧画面都没有；同一局域网里的 Mac 测到的最近中继是新加坡 71 ms。
+#   先确认「设置 → Tailscale → 始终使用 DERP」是关的（手册：开了会禁用直接 UDP 通道，单这一项就会造成上面的现象）。
+#   未验证：小火箭内置 Tailscale 自己发出的连接是否经过规则匹配，手册没写。对端端点是 NAT 映射出来的随机端口时这里匹配不到，
+#   那部分仍按 FINAL 走；要稳定直连，① 兜底分流 保持 DIRECT（默认模式）。局域网对端由 tun-excluded-routes 的 192.168.0.0/16 直接旁路
+AND,((PROTOCOL,UDP),(DST-PORT,3478)),DIRECT
+AND,((PROTOCOL,UDP),(DST-PORT,41641)),DIRECT
 DOMAIN-SUFFIX,ts.net,TAILSCALE
 # no-resolve：模块规则排在所有规则之前，不加的话每个域名请求都要先做一次 DNS 解析来比对这条
 IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
